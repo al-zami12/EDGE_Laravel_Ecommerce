@@ -1,0 +1,51 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class OrderItem extends Model
+{
+    /** @use HasFactory<\Database\Factories\OrderItemFactory> */
+    use HasFactory;
+
+    /**
+     * An order item is a line on an immutable receipt; it carries no lifecycle
+     * of its own, so it has no timestamps.
+     */
+    public $timestamps = false;
+
+    protected $fillable = [
+        'order_id',
+        'product_id',
+        'product_name',
+        'unit_price_cents',
+        'quantity',
+        'line_total_cents',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'unit_price_cents' => 'integer',
+            'quantity' => 'integer',
+            'line_total_cents' => 'integer',
+        ];
+    }
+
+    public function order(): BelongsTo
+    {
+        return $this->belongsTo(Order::class);
+    }
+
+    /**
+     * A convenience link back to the live product. It may be null once the
+     * product is deleted; the snapshot columns remain authoritative.
+     */
+    public function product(): BelongsTo
+    {
+        return $this->belongsTo(Product::class);
+    }
+}
